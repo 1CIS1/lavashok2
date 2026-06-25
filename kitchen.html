@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Кухня · ЛавашОК</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { --red:#C0251C; --gold:#FFB800; --bg:#11161c; --card:#1c242e; --line:#2a3441; --green:#1f9e57; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Segoe UI',Arial,sans-serif; background:var(--bg); color:#eef2f6; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 18px; background:#0d1218; border-bottom:2px solid var(--gold); position:sticky; top:0; z-index:5; flex-wrap:wrap; }
+    .brand { font-size:1.35rem; font-weight:900; } .brand b { color:var(--gold); }
+    .top-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .cnt { background:var(--red); color:#fff; border-radius:50px; padding:4px 14px; font-weight:800; }
+    .btn { border:none; border-radius:9px; padding:9px 14px; font-weight:700; cursor:pointer; font-size:.9rem; }
+    .btn-ghost { background:#243041; color:#cfe0f0; } a.btn-ghost { text-decoration:none; }
+    .btn-ghost.on { background:var(--gold); color:#111; }
+    .btn-stop { background:#3a2330; color:#ffb4c4; }
+
+    .summary { padding:10px 18px; background:#0f151b; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .summary .lbl { color:#7c8b9a; font-size:.82rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .chip { background:#243041; border-radius:50px; padding:6px 14px; font-weight:800; }
+    .chip b { color:var(--gold); }
+
+    .wrap { padding:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:16px; }
+    .empty { text-align:center; color:#6b7886; padding:80px 20px; font-size:1.2rem; }
+    .empty .em { font-size:4rem; display:block; margin-bottom:14px; }
+
+    .ord { background:var(--card); border-radius:14px; border-left:7px solid #3a3aa0; overflow:hidden; display:flex; flex-direction:column; }
+    .ord.cooking { border-left-color:var(--gold); }
+    .ord.late { box-shadow:0 0 0 3px var(--red); animation:pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 3px var(--red)} 50%{box-shadow:0 0 0 6px rgba(192,37,28,.5)} }
+    .oh { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px 8px; }
+    .onum { font-size:1.5rem; font-weight:900; }
+    .otime { text-align:right; }
+    .otime .big { font-weight:900; font-size:1.15rem; }
+    .otime .sub { font-size:.72rem; }
+    .otime.green .big{color:#46d17f} .otime.yellow .big{color:#ffce4d} .otime.red .big{color:#ff6b6b}
+    .obadges { padding:0 16px 8px; display:flex; gap:6px; flex-wrap:wrap; }
+    .bdg { font-size:.72rem; font-weight:800; padding:3px 9px; border-radius:50px; }
+    .bdg.paid{background:#10351f;color:#46d17f} .bdg.wait{background:#3a2f12;color:#ffce4d} .bdg.cash{background:#22304a;color:#9ec3ff}
+    .ocmt { margin:0 16px 10px; background:#2a2113; color:#ffe1a6; border-radius:8px; padding:9px 12px; font-size:1rem; font-weight:700; }
+    .items { padding:4px 16px 8px; flex:1; }
+    .kitem { display:flex; align-items:center; gap:11px; padding:9px 0; border-bottom:1px solid #232c37; font-size:1.15rem; cursor:pointer; user-select:none; }
+    .kitem:last-child { border-bottom:none; }
+    .kitem input { width:24px; height:24px; flex-shrink:0; accent-color:var(--green); cursor:pointer; }
+    .kitem .nm { flex:1; }
+    .kitem .q { font-weight:900; color:var(--gold); white-space:nowrap; }
+    .kitem.done .nm { text-decoration:line-through; color:#6b7886; }
+    .prog { padding:0 16px 8px; font-size:.85rem; color:#8aa0b6; }
+    .oact { display:flex; gap:10px; padding:12px 16px; border-top:1px solid var(--line); }
+    .oact .btn { flex:1; font-size:1rem; }
+    .b-work { background:#243041; color:#fff; }
+    .b-done { background:var(--green); color:#fff; }
+    .b-done:disabled { background:#2a3441; color:#5b6876; cursor:not-allowed; }
+    .upd { text-align:center; color:#5b6876; font-size:.78rem; padding:14px; }
+
+    /* Стоп-лист */
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:flex-start; justify-content:center; padding:30px 16px; overflow:auto; z-index:30; }
+    .modal.open { display:flex; }
+    .mcard { background:var(--card); border-radius:14px; width:100%; max-width:520px; }
+    .mhead { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--line); }
+    .mhead h3 { font-size:1.2rem; font-weight:900; }
+    .mclose { background:none; border:none; color:#8aa0b6; font-size:1.5rem; cursor:pointer; }
+    .mbody { padding:10px 20px 20px; }
+    .srow { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid #232c37; }
+    .srow .sn { font-size:1.05rem; }
+    .srow.off .sn { color:#6b7886; text-decoration:line-through; }
+    .stog { border:none; border-radius:8px; padding:8px 14px; font-weight:800; cursor:pointer; min-width:120px; }
+    .stog.on { background:#10351f; color:#46d17f; } .stog.no { background:#3a1f24; color:#ff8095; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">🍳 Кухня <b>ЛавашОК</b></div>
+    <div class="top-right">
+      <span class="cnt" id="cnt">0</span>
+      <button class="btn btn-stop" onclick="openStop()">🚫 Стоп-лист</button>
+      <button class="btn btn-ghost" id="sound-toggle">🔊 Звук</button>
+      <button class="btn btn-ghost" onclick="toggleFs()">⛶ Экран</button>
+      <a class="btn btn-ghost" href="/admin">← В админку</a>
+    </div>
+  </div>
+  <div class="summary" id="summary" style="display:none"></div>
+  <div class="wrap"><div class="grid" id="grid"></div></div>
+  <div class="upd" id="upd"></div>
+
+  <!-- Стоп-лист -->
+  <div class="modal" id="stoplist">
+    <div class="mcard">
+      <div class="mhead"><h3>🚫 Стоп-лист</h3><button class="mclose" onclick="closeStop()">✕</button></div>
+      <div class="mbody" id="stop-body"><div style="color:#7c8b9a;text-align:center;padding:20px">Загрузка…</div></div>
+    </div>
+  </div>
+
+  <script>
+    var TARGET_MIN = 15;            // целевое время готовности, мин
+    var orders = [];
+    var prevIds = {};
+    var checks = {};                // { orderId: { itemIndex: true } }
+    var soundOn = false;
+    var firstLoad = true;
+
+    function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function beep(){
+      if(!soundOn) return;
+      try{
+        var ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+        var o=ctx.createOscillator(), g=ctx.createGain();
+        o.type='sine'; o.frequency.value=880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.001,ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.3,ctx.currentTime+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);
+        o.start(); o.stop(ctx.currentTime+0.42);
+      }catch(e){}
+    }
+    function elapsed(iso){ return Math.max(0, Math.floor((Date.now()-new Date(iso).getTime())/60000)); }
+
+    function payBadge(o){
+      if(o.payment==='online'){
+        if(o.paymentStatus==='succeeded') return '<span class="bdg paid">💳 Оплачено</span>';
+        return '<span class="bdg wait">⏳ Ждёт оплаты</span>';
+      }
+      return '<span class="bdg cash">💵 При получении</span>';
+    }
+
+    function render(){
+      var active = orders.filter(function(o){ var t=o.track||'accepted'; return t==='accepted'||t==='cooking'; })
+        .sort(function(a,b){ return new Date(a.createdAt)-new Date(b.createdAt); });
+      document.getElementById('cnt').textContent = active.length;
+
+      // сводка «что готовить»
+      var agg={};
+      active.forEach(function(o){ (o.items||[]).forEach(function(it){ agg[it.name]=(agg[it.name]||0)+it.qty; }); });
+      var keys=Object.keys(agg).sort(function(a,b){return agg[b]-agg[a];});
+      var sumEl=document.getElementById('summary');
+      if(keys.length){ sumEl.style.display='flex'; sumEl.innerHTML='<span class="lbl">Готовить:</span>'+keys.map(function(k){return '<span class="chip"><b>'+agg[k]+'×</b> '+esc(k)+'</span>';}).join(''); }
+      else sumEl.style.display='none';
+
+      var grid=document.getElementById('grid');
+      if(!active.length){ grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="em">😌</span>Новых заказов нет</div>'; return; }
+
+      grid.innerHTML=active.map(function(o){
+        var min=elapsed(o.createdAt);
+        var left=TARGET_MIN-min;
+        var tcls = left>5?'green':(left>=0?'yellow':'red');
+        var sub = left>=0 ? ('цель '+TARGET_MIN+' мин · ещё '+left) : ('просрочка +'+(-left)+' мин');
+        var ord=checks[o.id]||{};
+        var its=o.items||[];
+        var doneCnt=0;
+        var itemsHtml=its.map(function(it,idx){
+          var ck=!!ord[idx]; if(ck) doneCnt++;
+          return '<label class="kitem'+(ck?' done':'')+'"><input type="checkbox" data-oid="'+o.id+'" data-idx="'+idx+'"'+(ck?' checked':'')+'>'+
+            '<span class="nm">'+esc(it.name)+'</span><span class="q">×'+it.qty+'</span></label>';
+        }).join('') || '<div class="kitem"><span class="nm" style="color:#6b7886">состав не указан</span></div>';
+        var allDone = its.length>0 && doneCnt===its.length;
+        var workBtn = (o.track||'accepted')==='accepted' ? '<button class="btn b-work" data-act="cook" data-id="'+o.id+'">▶ В работу</button>' : '';
+        return '<div class="ord '+((o.track||'accepted')==='cooking'?'cooking':'')+' '+(left<0?'late':'')+'">'+
+          '<div class="oh"><span class="onum">#'+o.id+(o.name?' · '+esc(o.name):'')+'</span>'+
+            '<span class="otime '+tcls+'"><div class="big">'+min+' мин</div><div class="sub">'+sub+'</div></span></div>'+
+          '<div class="obadges">'+payBadge(o)+'</div>'+
+          (o.comment?'<div class="ocmt">📝 '+esc(o.comment)+'</div>':'')+
+          '<div class="items">'+itemsHtml+'</div>'+
+          (its.length?'<div class="prog">Готово '+doneCnt+' / '+its.length+'</div>':'')+
+          '<div class="oact">'+workBtn+'<button class="btn b-done" data-act="done" data-id="'+o.id+'"'+(its.length&&!allDone?' disabled':'')+'>Готово → курьеру</button></div>'+
+        '</div>';
+      }).join('');
+
+      grid.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+        cb.addEventListener('change', function(){
+          var id=cb.getAttribute('data-oid'), idx=cb.getAttribute('data-idx');
+          if(!checks[id]) checks[id]={};
+          if(cb.checked) checks[id][idx]=true; else delete checks[id][idx];
+          render();
+        });
+      });
+      grid.querySelectorAll('button[data-act]').forEach(function(b){
+        b.addEventListener('click', function(){
+          if(b.disabled) return;
+          var id=b.getAttribute('data-id');
+          setTrack(id, b.getAttribute('data-act')==='cook'?'cooking':'delivering');
+        });
+      });
+      var now=new Date(); var p=function(n){return (n<10?'0':'')+n;};
+      document.getElementById('upd').textContent='Обновлено '+p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds());
+    }
+
+    function setTrack(id, stage){
+      fetch('/api/orders/'+id+'/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({track:stage})})
+        .then(function(r){ if(!r.ok) throw new Error(); return r.json(); })
+        .then(function(res){ var o=orders.filter(function(x){return String(x.id)===String(id);})[0]; if(o&&res.order) o.track=res.order.track; if(stage==='delivering') delete checks[id]; render(); })
+        .catch(function(){ alert('Не удалось обновить статус.'); });
+    }
+
+    function load(){
+      fetch('/api/orders',{headers:{'Accept':'application/json'}})
+        .then(function(r){ if(r.status===401) throw new Error('auth'); if(!r.ok) throw new Error(); return r.json(); })
+        .then(function(d){
+          orders=d.orders||[];
+          var active=orders.filter(function(o){ var t=o.track||'accepted'; return t==='accepted'||t==='cooking'; });
+          if(!firstLoad && active.some(function(o){ return !prevIds[o.id]; })) beep();
+          prevIds={}; var live={}; active.forEach(function(o){ prevIds[o.id]=1; live[o.id]=1; });
+          Object.keys(checks).forEach(function(id){ if(!live[id]) delete checks[id]; });  // чистим отметки завершённых
+          firstLoad=false;
+          render();
+        })
+        .catch(function(e){ if(e.message==='auth'){ location.href='/admin/login'; return; } });
+    }
+
+    /* стоп-лист */
+    var stopItems=[];
+    function openStop(){ document.getElementById('stoplist').classList.add('open'); loadStop(); }
+    function closeStop(){ document.getElementById('stoplist').classList.remove('open'); }
+    function loadStop(){
+      fetch('/api/admin/menu',{headers:{'Accept':'application/json'}})
+        .then(function(r){ if(!r.ok) throw new Error(); return r.json(); })
+        .then(function(d){ stopItems=d.items||[]; renderStop(); })
+        .catch(function(){ document.getElementById('stop-body').innerHTML='<div style="color:#ff8095;text-align:center;padding:20px">Не удалось загрузить меню</div>'; });
+    }
+    function renderStop(){
+      document.getElementById('stop-body').innerHTML = stopItems.map(function(it){
+        var on=it.available!==false;
+        return '<div class="srow'+(on?'':' off')+'"><span class="sn">'+esc(it.emoji||'')+' '+esc(it.name)+'</span>'+
+          '<button class="stog '+(on?'on':'no')+'" data-id="'+esc(it.id)+'" data-on="'+(on?'1':'0')+'">'+(on?'✓ В продаже':'✕ В стопе')+'</button></div>';
+      }).join('') || '<div style="color:#7c8b9a;text-align:center;padding:20px">Меню пустое</div>';
+      document.querySelectorAll('#stop-body .stog').forEach(function(b){
+        b.addEventListener('click', function(){
+          var id=b.getAttribute('data-id'); var next=b.getAttribute('data-on')!=='1';
+          b.disabled=true;
+          fetch('/api/admin/menu/'+encodeURIComponent(id)+'/available',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({available:next})})
+            .then(function(r){ if(!r.ok) throw new Error(); return r.json(); })
+            .then(function(){ var it=stopItems.filter(function(x){return x.id===id;})[0]; if(it) it.available=next; renderStop(); })
+            .catch(function(){ b.disabled=false; alert('Не удалось изменить.'); });
+        });
+      });
+    }
+
+    function toggleFs(){ try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }catch(e){} }
+
+    document.getElementById('sound-toggle').addEventListener('click', function(){
+      soundOn=!soundOn; this.classList.toggle('on', soundOn);
+      this.textContent = soundOn?'🔊 Звук вкл':'🔇 Звук выкл'; if(soundOn) beep();
+    });
+    document.getElementById('stoplist').addEventListener('click', function(e){ if(e.target===this) closeStop(); });
+
+    if (window.EventSource) { try { var es=new EventSource('/api/admin/stream'); var t=null; es.addEventListener('orders', function(){ clearTimeout(t); t=setTimeout(load,300); }); } catch(e){} }
+    load();
+    setInterval(load, 15000);
+    setInterval(render, 20000);   // обновление таймеров
+  </script>
+</body>
+</html>
